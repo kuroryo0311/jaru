@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <title>国名わけっこゲーム</title>
+    <style>
+        :root {
+            --sky-blue: #3bbced; 
+            --box-bg: #ffffff;
+            --border-color: #222222;
+            --btn-yellow: #ffca28; 
+            --btn-red: #ef5350;
+            --btn-green: #66bb6a;
+            --btn-blue: #42a5f5;
+        }
+
+        body {
+            font-family: 'Helvetica Neue', Arial, 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', Meiryo, sans-serif;
+            background-color: var(--sky-blue);
+            color: var(--border-color);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+
+        .container {
+            background: var(--box-bg);
+            padding: 30px 40px;
+            border: 5px solid var(--border-color);
+            border-radius: 16px;
+            box-shadow: 12px 12px 0px rgba(0, 0, 0, 0.2);
+            width: 650px;
+            text-align: center;
+            max-height: 92vh;
+            overflow-y: auto;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            margin: 0 0 15px 0;
+            letter-spacing: 2px;
+            color: var(--btn-red);
+            text-shadow: 2px 2px 0px var(--border-color); 
+            -webkit-text-stroke: 1px var(--border-color);
+            line-height: 1.2;
+        }
+
+        p {
+            font-size: 1.1rem;
+            line-height: 1.5;
+            font-weight: bold;
+        }
+
+        /* ゲーム説明＆ワード候補ボックス */
+        .rule-box {
+            background: #e3f2fd;
+            border: 3px solid var(--btn-blue);
+            border-radius: 10px;
+            padding: 12px 16px;
+            margin: 0 auto 15px auto;
+            width: 85%;
+            text-align: left;
+            font-size: 0.95rem;
+        }
+
+        .rule-box p {
+            margin: 0 0 8px 0;
+            font-size: 0.98rem;
+            line-height: 1.4;
+        }
+
+        .word-chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-top: 6px;
+        }
+
+        .word-chip {
+            background: #fff;
+            border: 2px solid var(--border-color);
+            border-radius: 6px;
+            padding: 2px 8px;
+            font-size: 0.88rem;
+            font-weight: bold;
+        }
+
+        .top3-container {
+            background: #fff9c4; 
+            border: 3px dashed var(--btn-yellow); 
+            border-radius: 8px; 
+            padding: 8px 16px; 
+            margin: 0 auto 15px auto; 
+            width: 85%;
+        }
+        
+        .top3-title {
+            margin: 0 0 6px 0; 
+            color: #e65100;
+            font-size: 1.1rem;
+            text-shadow: 1px 1px 0px #fff;
+        }
+
+        .top3-table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: center;
+            font-size: 1rem;
+        }
+
+        .top3-table td {
+            padding: 3px 0;
+            border-bottom: 1px dashed #ccc;
+        }
+
+        .top3-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .input-name {
+            font-family: inherit;
+            font-size: 1.1rem;
+            font-weight: bold;
+            padding: 10px;
+            border: 3px solid var(--border-color);
+            border-radius: 8px;
+            width: 85%; 
+            margin-bottom: 12px;
+            text-align: center;
+            background-color: #f9f9f9;
+        }
+
+        .input-name:focus {
+            outline: none;
+            background-color: #fffde7;
+            border-color: var(--btn-yellow);
+        }
+
+        .btn {
+            font-family: inherit;
+            background: var(--box-bg);
+            color: var(--border-color);
+            border: 3px solid var(--border-color);
+            border-radius: 8px;
+            padding: 10px 18px;
+            font-size: 1.05rem;
+            font-weight: bold;
+            cursor: pointer;
+            margin: 5px;
+            box-shadow: 4px 4px 0px var(--border-color);
+            transition: all 0.1s;
+        }
+
+        .btn:active {
+            transform: translate(4px, 4px);
+            box-shadow: 0px 0px 0px var(--border-color);
+        }
+
+        .btn-easy { background: var(--btn-green); color: #fff; }
+        .btn-easy:hover { background: #55a859; }
+        
+        .btn-normal { background: var(--btn-yellow); color: #111; }
+        .btn-normal:hover { background: #e6b624; }
+        
+        .btn-hard { background: var(--btn-red); color: #fff; }
+        .btn-hard:hover { background: #d32f2f; }
+
+        .btn-gold { background: var(--btn-yellow); }
+        .btn-gold:hover { background: #d4af37; }
+
+        .btn-blue { background: var(--btn-blue); color: #fff; }
+        .btn-blue:hover { background: #1e88e5; }
+
+        .btn-secondary { background: #eeeeee; font-size: 0.95rem; padding: 8px 16px; }
+        .btn-secondary:hover { background: #dddddd; }
+
+        .choices-container {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            margin-top: 30px;
+        }
+        
+        .choice-btn {
+            font-family: inherit;
+            background: #fff;
+            border: 3px solid var(--border-color);
+            border-radius: 8px;
+            padding: 15px;
+            font-size: 1.4rem;
+            cursor: pointer;
+            font-weight: bold;
+            box-shadow: 4px 4px 0px var(--border-color);
+            text-align: center;
+            transition: transform 0.1s, box-shadow 0.1s, background 0.1s;
+        }
+        
+        .choice-btn:hover { background: #e3f2fd; }
+        .choice-btn:active {
+            transform: translate(4px, 4px);
+            box-shadow: 0px 0px 0px var(--border-color);
+        }
+
+        .judge-text {
+            font-size: 2rem;
+            font-weight: bold;
+            margin: 15px 0;
+            color: var(--btn-red);
+            text-shadow: 2px 2px 0px #fff;
+        }
+
+        @keyframes pop-bounce {
+            0% { transform: scale(0.6); opacity: 0; }
+            60% { transform: scale(1.2); opacity: 1; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .pop-anim {
+            animation: pop-bounce 0.15s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+
+        .sequence-box {
+            font-size: 4.5rem;
+            font-weight: bold;
+            background: var(--border-color);
+            color: var(--btn-yellow);
+            border-radius: 12px;
+            padding: 40px;
+            margin: 30px 0;
+            letter-spacing: 4px;
+            min-height: 80px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            box-shadow: inset 4px 4px 10px rgba(0,0,0,0.5);
+        }
+
+        .user-answer-list {
+            background: #fff9c4; 
+            border: 3px dashed var(--btn-yellow);
+            border-radius: 8px;
+            padding: 20px;
+            margin: 20px auto;
+            font-size: 1.6rem;
+            font-weight: bold;
+            text-align: center;
+            line-height: 2;
+            width: 80%;
+        }
+
+        .rhythm-item {
+            transition: all 0.1s ease-in-out;
+            display: inline-block;
+            margin: 4px 0;
+            padding: 0 10px;
+            border-radius: 8px;
+        }
+        
+        .highlight-active {
+            background-color: var(--btn-red);
+            color: #fff;
+            transform: scale(1.2) rotate(-2deg); 
+            box-shadow: 2px 2px 0px var(--border-color);
+        }
+
+        #turn-indicator {
+            font-size: 2rem;
+            font-weight: bold;
+            height: 40px; 
+            margin: 10px 0;
+            transition: opacity 0.1s ease-in-out;
+        }
+
+        .ranking-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 20px;
+            font-size: 1.1rem;
+            background: #fff;
+        }
+        .ranking-table th, .ranking-table td {
+            border: 3px solid var(--border-color);
+            padding: 10px;
+            text-align: center;
+            word-break: break-all; 
+            font-weight: bold;
+        }
+        .ranking-table th { 
+            background: var(--border-color); 
+            color: #fff; 
+            font-size: 1.2rem;
+        }
+        
+        .hidden { display: none !important; }
+    </style>
+</head>
+<body>
+
+<div class="container" id="app">
+    <!-- スタート画面 -->
+    <div id="screen-start">
+        <h1>国名わけっこゲーム</h1>
+
+        <!-- 軽いゲーム説明＆出題候補リスト -->
+        <div class="rule-box">
+            <p>📖 <strong>遊び方：</strong>リズムよく出る「前半」を順番に記憶して、「後半」をつなげよう！３回ミスで終了だ！</p>
+            <div style="font-size: 0.9rem; font-weight: bold; color: #1565c0;">▼ 出題される5つのワード</div>
+            <div class="word-chips">
+                <span class="word-chip">アル ／ ゼンチン</span>
+                <span class="word-chip">イン ／ ドネシア</span>
+                <span class="word-chip">オース ／ トラリア</span>
+                <span class="word-chip">に ／ ほん</span>
+                <span class="word-chip">うん ／ が</span>
+            </div>
+        </div>
+        
+        <!-- トップ3表示 -->
+        <div class="top3-container" id="top3-container">
+            <h3 class="top3-title">🏆 現在のトップ3 🏆</h3>
+            <div id="top3-list"></div>
+        </div>
+        
+        <input type="text" id="player-name" class="input-name" placeholder="名前をいれてね（30文字まで）" maxlength="30">
+        
+        <div>
+            <button class="btn btn-easy" onclick="startGame('easy')">初級 (3問 / 1問1点)</button>
+            <button class="btn btn-normal" onclick="startGame('normal')">中級 (5問 / 1問2点)</button>
+            <button class="btn btn-hard" onclick="startGame('hard')">上級 (7問 / 1問3点)</button>
+        </div>
+        <div style="margin-top: 15px;">
+            <button class="btn btn-secondary" onclick="showRankingScreen()">ランキングだけ見る</button>
+        </div>
+    </div>
+
+    <!-- 問題表示フェーズ -->
+    <div id="screen-sequence" class="hidden">
+        <h2>リズムにのれ！</h2>
+        <div class="sequence-box">
+            <span id="sequence-text">準備...</span>
+        </div>
+        <p style="color: #666; font-size: 1rem;">次々と表示されます</p>
+    </div>
+
+    <!-- クイズ回答フェーズ -->
+    <div id="screen-quiz" class="hidden">
+        <p id="question-counter" style="font-weight: bold; font-size:1.4rem; color: var(--btn-blue);"></p>
+        <h2 style="margin: 20px 0;">この問題のつづきは？</h2>
+        <div class="choices-container" id="choices-container"></div>
+    </div>
+
+    <!-- リズム体感フェーズ -->
+    <div id="screen-rhythm" class="hidden">
+        <h2>回答完了！</h2>
+        <p style="font-size: 1.1rem; margin: 10px 0;">PCが出題します。<br>そのあと、リズムに乗って答えを一気に言おう！</p>
+        
+        <div id="turn-indicator" class="hidden"></div>
+        
+        <div class="user-answer-list" id="user-answer-display"></div>
+        
+        <button id="karaoke-start-btn" class="btn btn-blue" style="font-size: 1.5rem;" onclick="startKaraoke()">リズムスタート！</button>
+        <button id="to-result-btn" class="btn btn-gold hidden" style="font-size: 1.5rem;" onclick="showResult()">判定へ進む</button>
+    </div>
+
+    <!-- 結果発表画面 -->
+    <div id="screen-result" class="hidden">
+        <div class="judge-text" id="judge-text"></div>
+        <div id="score-display" style="font-size: 2.2rem; font-weight: bold; margin: 15px 0; color: var(--btn-blue);"></div>
+        <p id="result-detail" style="margin: 20px 0;"></p>
+        
+        <div id="result-buttons" style="display:flex; flex-direction:column; gap:10px; align-items:center;">
+        </div>
+    </div>
+
+    <!-- ランキング画面 -->
+    <div id="screen-ranking" class="hidden">
+        <h2 style="color: var(--btn-yellow); text-shadow: 2px 2px 0 var(--border-color); font-size: 2.2rem;">🏆 ランキング 🏆</h2>
+        <table class="ranking-table" id="ranking-table">
+            <tr><th style='width: 15%;'>順位</th><th style='width: 45%;'>名前</th><th style='width: 20%;'>難易度</th><th style='width: 20%;'>スコア</th></tr>
+        </table>
+        <button class="btn btn-secondary" style="margin-top:20px;" onclick="backToTitle()">タイトルへ戻る</button>
+
+        <div style="margin-top: 40px;">
+            <button style="font-size: 0.8rem; font-family: inherit; color: #aaa; background: none; border: none; cursor: pointer;" onclick="resetRanking()">
+                [管理者用] ランキングリセット
+            </button>
+        </div>
+    </div>
+</div>
+
+<script>
+    const baseQuestions = [
+        { short: "アル", answer: "ゼンチン" },
+        { short: "イン", answer: "ドネシア" },
+        { short: "オース", answer: "トラリア" },
+        { short: "に", answer: "ほん" },
+        { short: "うん", answer: "が" }
+    ];
+
+    // 難易度ごとの問題数と、1問正解あたりの配点
+    const difficultySettings = {
+        easy: { name: "初級", count: 3, points: 1 },
+        normal: { name: "中級", count: 5, points: 2 },
+        hard: { name: "上級", count: 7, points: 3 }
+    };
+
+    let currentDifficulty = 'normal';
+    let playerName = "";
+    let totalScore = 0;
+    let playerLife = 3; 
+
+    let gameQuestions = []; 
+    let seqIdx = 0;
+    let seqTimeout = null;
+    let currentQuizIdx = 0;
+    let userAnswers = [];
+
+    function updateTop3Display() {
+        const top3List = document.getElementById('top3-list');
+        let rankings = JSON.parse(localStorage.getItem('wakkoRanking')) || [];
+        
+        if (rankings.length === 0) {
+            top3List.innerHTML = "<p style='margin:0; color:#666; font-size:0.95rem;'>まだ記録がありません。1位を目指そう！</p>";
+            return;
+        }
+
+        let htmlText = "<table class='top3-table'>";
+        let limit = Math.min(rankings.length, 3);
+        
+        for (let i = 0; i < limit; i++) {
+            let medal = i === 0 ? "🥇" : i === 1 ? "🥈" : "🥉";
+            htmlText += `<tr>
+                <td style='width:15%;'>${medal}</td>
+                <td style='width:45%; font-weight:bold;'>${rankings[i].name}</td>
+                <td style='width:20%; font-size:0.9rem;'>${rankings[i].diff}</td>
+                <td style='width:20%; font-weight:bold; color:var(--btn-blue);'>${rankings[i].score}点</td>
+            </tr>`;
+        }
+        htmlText += "</table>";
+        top3List.innerHTML = htmlText;
+    }
+
+    window.onload = function() {
+        updateTop3Display();
+    };
+
+    function showScreen(screenId) {
+        ['screen-start', 'screen-sequence', 'screen-quiz', 'screen-rhythm', 'screen-result', 'screen-ranking']
+            .forEach(id => document.getElementById(id).classList.add('hidden'));
+        document.getElementById(screenId).classList.remove('hidden');
+    }
+
+    function startGame(difficulty) {
+        const nameInput = document.getElementById('player-name').value.trim();
+        if(!nameInput) {
+            alert("プレイヤー名を入力してね！");
+            return;
+        }
+        playerName = nameInput;
+        currentDifficulty = difficulty;
+        totalScore = 0;
+        playerLife = 3; 
+        
+        startNewSequence();
+    }
+
+    function startNewSequence() {
+        const count = difficultySettings[currentDifficulty].count;
+        gameQuestions = [];
+        for (let i = 0; i < count; i++) {
+            const randomIndex = Math.floor(Math.random() * baseQuestions.length);
+            gameQuestions.push(baseQuestions[randomIndex]);
+        }
+        runSequence();
+    }
+
+    function runSequence() {
+        showScreen('screen-sequence');
+        seqIdx = 0;
+        const seqBox = document.getElementById('sequence-text');
+        if (seqTimeout) clearTimeout(seqTimeout);
+
+        function showNext() {
+            if (seqIdx < gameQuestions.length) {
+                seqBox.classList.remove('pop-anim');
+                void seqBox.offsetWidth; 
+                
+                seqBox.innerText = gameQuestions[seqIdx].short;
+                seqBox.style.opacity = "1";
+                seqBox.classList.add('pop-anim'); 
+                
+                seqTimeout = setTimeout(() => {
+                    seqBox.style.opacity = "0.1"; 
+                    seqIdx++;
+                    seqTimeout = setTimeout(() => { showNext(); }, 250);
+                }, 550); 
+            } else {
+                seqBox.style.opacity = "0"; 
+                seqTimeout = setTimeout(() => { startQuiz(); }, 300);
+            }
+        }
+        
+        seqBox.innerText = "準備...";
+        seqBox.style.opacity = "1";
+        seqTimeout = setTimeout(showNext, 1000);
+    }
+
+    function startQuiz() {
+        currentQuizIdx = 0;
+        userAnswers = [];
+        showScreen('screen-quiz');
+        loadQuestion();
+    }
+
+    function loadQuestion() {
+        if (currentQuizIdx >= gameQuestions.length) {
+            prepareRhythmScreen();
+            showScreen('screen-rhythm');
+            return;
+        }
+        
+        const count = difficultySettings[currentDifficulty].count;
+        document.getElementById('question-counter').innerText = `第 ${currentQuizIdx + 1} 問 / ${count}問`;
+        
+        const container = document.getElementById('choices-container');
+        container.innerHTML = '';
+
+        let allAnswersPool = baseQuestions.map(item => item.answer);
+        let shuffledChoices = allAnswersPool.sort(() => Math.random() - 0.5);
+
+        shuffledChoices.forEach(choice => {
+            const btn = document.createElement('button');
+            btn.className = 'choice-btn';
+            btn.innerText = choice;
+            btn.onclick = () => selectChoice(choice);
+            container.appendChild(btn);
+        });
+    }
+
+    function selectChoice(ans) {
+        userAnswers.push(ans);
+        currentQuizIdx++;
+        loadQuestion();
+    }
+
+    function prepareRhythmScreen() {
+        document.getElementById('karaoke-start-btn').classList.remove('hidden');
+        document.getElementById('to-result-btn').classList.add('hidden');
+        document.getElementById('turn-indicator').classList.add('hidden');
+
+        const displayEl = document.getElementById('user-answer-display');
+        let htmlText = "";
+        
+        userAnswers.forEach((ans, index) => {
+            htmlText += `<span class="rhythm-item" id="rhythm-item-${index}">${index + 1}. <strong>${ans}</strong></span><br>`;
+        });
+        displayEl.innerHTML = htmlText;
+    }
+
+    function startKaraoke() {
+        document.getElementById('karaoke-start-btn').classList.add('hidden');
+        
+        const turnIndicator = document.getElementById('turn-indicator');
+        turnIndicator.classList.remove('hidden');
+        turnIndicator.style.opacity = "1"; 
+        
+        const items = document.querySelectorAll('.rhythm-item');
+        let beat = 0;
+        
+        const n = gameQuestions.length;
+        const totalBeats = (n * 2) + 1; 
+        
+        let karaokeInterval = setInterval(() => {
+            items.forEach(el => el.classList.remove('highlight-active'));
+            
+            let currentBeat = beat;
+            
+            if (currentBeat < n) {
+                turnIndicator.style.opacity = "0";
+                setTimeout(() => {
+                    turnIndicator.innerText = "🖥️ PC：「" + gameQuestions[currentBeat].short + "！」";
+                    turnIndicator.style.color = "var(--btn-blue)";
+                    turnIndicator.style.opacity = "1"; 
+                }, 150); 
+                
+            } else if (currentBeat === n) {
+                turnIndicator.style.opacity = "0";
+                setTimeout(() => {
+                    turnIndicator.innerText = "🗣️ さん、はい！";
+                    turnIndicator.style.color = "var(--btn-red)";
+                    turnIndicator.style.opacity = "1";
+                }, 150);
+                
+            } else if (currentBeat < totalBeats) {
+                turnIndicator.innerText = "🗣️ 答えて！";
+                turnIndicator.style.color = "var(--btn-red)";
+                turnIndicator.style.opacity = "1";
+                
+                let userIdx = currentBeat - n - 1;
+                items[userIdx].classList.add('highlight-active');
+                
+            } else {
+                clearInterval(karaokeInterval);
+                turnIndicator.classList.add('hidden');
+                document.getElementById('to-result-btn').classList.remove('hidden');
+            }
+            beat++;
+        }, 850); 
+    }
+
+    function showResult() {
+        showScreen('screen-result');
+
+        let correctCount = 0;
+        let allCorrect = true;
+        
+        let resultHtml = "<div style='text-align:left; background:#fff; border:3px solid #66bb6a; border-radius:8px; padding:15px; margin-top:15px;'>";
+        
+        for (let i = 0; i < gameQuestions.length; i++) {
+            if (userAnswers[i] === gameQuestions[i].answer) {
+                correctCount++;
+                resultHtml += `${gameQuestions[i].short} ＋ <strong>${userAnswers[i]}</strong> : ⭕️<br>`;
+            } else {
+                allCorrect = false;
+                resultHtml += `${gameQuestions[i].short} ＋ <strong>${userAnswers[i]}</strong> : ❌<br>`;
+            }
+        }
+        resultHtml += "</div>";
+
+        // 難易度に応じた配点でスコア計算
+        const pointRate = difficultySettings[currentDifficulty].points;
+        const earnedScore = correctCount * pointRate;
+        totalScore += earnedScore;
+
+        if (!allCorrect) {
+            playerLife--;
+        }
+
+        let lifeStr = "";
+        for(let i = 0; i < 3; i++) {
+            lifeStr += (i < playerLife) ? "❤️ " : "🖤 ";
+        }
+
+        document.getElementById('score-display').innerHTML = `
+            現在スコア: ${totalScore} 点 <span style="font-size: 1.2rem; color: var(--btn-green);">(+${earnedScore}点)</span><br>
+            <span style="font-size: 1.5rem; color: #555;">ライフ: ${lifeStr}</span>
+        `;
+        
+        const judgeEl = document.getElementById('judge-text');
+        const detailEl = document.getElementById('result-detail');
+        const btnsContainer = document.getElementById('result-buttons');
+        btnsContainer.innerHTML = '';
+        const count = difficultySettings[currentDifficulty].count;
+
+        if (allCorrect) {
+            judgeEl.innerText = "PC：そう！";
+            detailEl.innerText = `完璧です！（1問${pointRate}点 × ${correctCount}問 = +${earnedScore}点）\nライフを維持したまま次の問題へ！`;
+            detailEl.innerHTML += resultHtml;
+
+            const nextBtn = document.createElement('button');
+            nextBtn.className = 'btn btn-easy'; 
+            nextBtn.innerText = "次の問題へ進む";
+            nextBtn.onclick = () => { startNewSequence(); };
+            btnsContainer.appendChild(nextBtn);
+
+            const finishBtn = document.createElement('button');
+            finishBtn.className = 'btn btn-gold';
+            finishBtn.innerText = "ランキングに登録して終わる";
+            finishBtn.onclick = saveRanking;
+            btnsContainer.appendChild(finishBtn);
+
+        } else {
+            if (playerLife > 0) {
+                judgeEl.innerText = "PC：惜しい！";
+                detailEl.innerText = `${count}問中 ${correctCount}問正解！（+${earnedScore}点）\nライフが1つ減りました。気持ちを切り替えて次の問題へ！`;
+                detailEl.innerHTML += resultHtml;
+
+                const nextBtn = document.createElement('button');
+                nextBtn.className = 'btn btn-blue'; 
+                nextBtn.innerText = "次の問題へ進む（新しい問題）";
+                nextBtn.onclick = () => { startNewSequence(); }; 
+                btnsContainer.appendChild(nextBtn);
+
+                const finishBtn = document.createElement('button');
+                finishBtn.className = 'btn btn-gold';
+                finishBtn.innerText = "ランキングに登録して終わる";
+                finishBtn.onclick = saveRanking;
+                btnsContainer.appendChild(finishBtn);
+            } else {
+                judgeEl.innerText = "PC：そこまで！！";
+                detailEl.innerText = `${count}問中 ${correctCount}問正解（+${earnedScore}点）。\n3回間違えたため、ゲームオーバー！スコア確定です。`;
+                detailEl.innerHTML += resultHtml;
+
+                const finishBtn = document.createElement('button');
+                finishBtn.className = 'btn btn-gold';
+                finishBtn.innerText = "ランキングに登録して終わる";
+                finishBtn.onclick = saveRanking;
+                btnsContainer.appendChild(finishBtn);
+            }
+        }
+    }
+
+    function saveRanking() {
+        let rankings = JSON.parse(localStorage.getItem('wakkoRanking')) || [];
+        rankings.push({
+            name: playerName,
+            score: totalScore,
+            diff: difficultySettings[currentDifficulty].name
+        });
+        
+        rankings.sort((a, b) => b.score - a.score);
+        localStorage.setItem('wakkoRanking', JSON.stringify(rankings));
+        showRankingScreen();
+    }
+
+    function showRankingScreen() {
+        showScreen('screen-ranking');
+        const table = document.getElementById('ranking-table');
+        table.innerHTML = "<tr><th style='width: 15%;'>順位</th><th style='width: 45%;'>名前</th><th style='width: 20%;'>難易度</th><th style='width: 20%;'>スコア</th></tr>";
+        
+        let rankings = JSON.parse(localStorage.getItem('wakkoRanking')) || [];
+        let limit = Math.min(rankings.length, 10);
+        for (let i = 0; i < limit; i++) {
+            let row = table.insertRow();
+            row.insertCell(0).innerText = (i + 1) + "位";
+            row.insertCell(1).innerText = rankings[i].name;
+            row.insertCell(2).innerText = rankings[i].diff;
+            row.insertCell(3).innerText = rankings[i].score + " 点";
+            
+            if(i === 0) {
+                row.style.background = "#fff9c4"; 
+                row.style.color = "#e65100";
+            }
+        }
+    }
+
+    function backToTitle() {
+        document.getElementById('player-name').value = "";
+        updateTop3Display(); 
+        showScreen('screen-start');
+    }
+
+    function resetRanking() {
+        const pass = prompt("管理者用パスワードを入力してください:");
+        
+        if (pass === "jarujaru-island") {
+            if(confirm("パスワードを確認しました。本当にランキングを全消去しますか？（取り消せません）")) {
+                localStorage.removeItem('wakkoRanking');
+                alert("ランキングをリセットしました。");
+                showRankingScreen();
+                updateTop3Display(); 
+            }
+        } else if (pass !== null) {
+            alert("パスワードが間違っています。");
+        }
+    }
+</script>
+
+</body>
+</html>
